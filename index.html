@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NANA SWEET BALLOON - Auto Calculation Fixed</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap');
+        
+        body { 
+            font-family: 'Hind Siliguri', sans-serif; 
+            background: linear-gradient(135deg, #fdf2f8 0%, #eef2ff 100%); 
+            min-height: 100vh; 
+            font-size: 20px;
+        }
+
+        .color-card { 
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 4px solid #fff;
+        }
+        
+        #sec-sales { border-color: #ec4899; }
+        #sec-reports { border-color: #6366f1; }
+        #sec-stock { border-color: #f59e0b; }
+        #sec-settings { border-color: #1f2937; }
+
+        .top-nav-btn {
+            flex: 1;
+            padding: 12px 5px;
+            border-radius: 18px;
+            font-weight: 900;
+            font-size: 14px;
+            background: white;
+            color: #6366f1;
+            transition: 0.3s;
+            border: 2px solid #eef2ff;
+        }
+        .nav-active { 
+            background: linear-gradient(45deg, #ec4899, #8b5cf6) !important; 
+            color: white !important;
+            box-shadow: 0 8px 15px rgba(236, 72, 153, 0.3);
+        }
+
+        .report-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .report-table th, .report-table td { 
+            border: 2px solid #e2e8f0; 
+            padding: 10px 5px; 
+            text-align: center; 
+            font-size: 14px; 
+            font-weight: 700;
+        }
+        .report-table th { background-color: #f8fafc; color: #4338ca; }
+        
+        input {
+            border: 3px solid #f1f5f9 !important;
+            border-radius: 18px !important;
+            padding: 12px !important;
+            text-align: center;
+            font-weight: 900;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="max-w-4xl mx-auto">
+        
+        <header class="mb-6 text-center">
+            <h1 id="shopNameDisp" class="text-4xl font-black text-pink-600 uppercase">NANA SWEET</h1>
+            <p id="shopAddrDisp" class="text-gray-400 font-bold text-sm">📍 ঢাকা</p>
+            
+            <nav class="flex gap-2 mt-6 p-2 bg-white rounded-2xl shadow-sm">
+                <button onclick="showSection('sales')" id="btn-sales" class="top-nav-btn nav-active">🛍️ বিক্রি</button>
+                <button onclick="showSection('reports')" id="btn-reports" class="top-nav-btn">📊 রিপোর্ট</button>
+                <button onclick="showSection('stock')" id="btn-stock" class="top-nav-btn">📦 স্টক</button>
+                <button onclick="showSection('settings')" id="btn-settings" class="top-nav-btn">⚙️ সেটিংস</button>
+            </nav>
+        </header>
+
+        <div class="grid grid-cols-3 gap-3 mb-6 text-white">
+            <div class="bg-pink-500 p-4 rounded-3xl text-center shadow-lg">
+                <p class="text-[10px] font-bold uppercase">ছোট</p>
+                <p id="invS" class="text-3xl font-black">0</p>
+            </div>
+            <div class="bg-indigo-600 p-4 rounded-3xl text-center shadow-lg">
+                <p class="text-[10px] font-bold uppercase">বড়</p>
+                <p id="invB" class="text-3xl font-black">0</p>
+            </div>
+            <div class="bg-amber-500 p-4 rounded-3xl text-center shadow-lg">
+                <p class="text-[10px] font-bold uppercase">লাইট</p>
+                <p id="invL" class="text-3xl font-black">0</p>
+            </div>
+        </div>
+
+        <section id="sec-sales" class="color-card p-6">
+            <div class="grid grid-cols-3 gap-3 mb-6">
+                <div><label class="text-xs font-bold block mb-1 text-pink-600">ছোট</label><input type="number" id="qS" onkeyup="calcTotal()" onchange="calcTotal()" class="w-full text-xl" placeholder="০"></div>
+                <div><label class="text-xs font-bold block mb-1 text-indigo-600">বড়</label><input type="number" id="qB" onkeyup="calcTotal()" onchange="calcTotal()" class="w-full text-xl" placeholder="০"></div>
+                <div><label class="text-xs font-bold block mb-1 text-amber-600">লাইট</label><input type="number" id="qL" onkeyup="calcTotal()" onchange="calcTotal()" class="w-full text-xl" placeholder="০"></div>
+            </div>
+            <div class="bg-gray-50 rounded-3xl p-6 mb-6 text-center border-4 border-dashed border-pink-200">
+                <p class="text-xs font-bold text-gray-400 uppercase">মোট টাকা (Auto)</p>
+                <p class="text-6xl font-black text-pink-600 my-2"><span id="totalLabel">0</span> ৳</p>
+                <div class="grid grid-cols-2 gap-3 mt-4">
+                    <input type="number" id="cashIn" placeholder="💵 নগদ">
+                    <input type="number" id="cardIn" placeholder="💳 কার্ড">
+                </div>
+            </div>
+            <button onclick="saveSale()" class="w-full bg-pink-600 text-white py-5 rounded-2xl font-black text-xl shadow-lg active:scale-95">✅ ডাটা সেভ করুন</button>
+        </section>
+
+        <section id="sec-reports" class="color-card p-4 hidden">
+            <div class="flex gap-2 mb-6">
+                <button onclick="downloadReport('day')" class="flex-1 bg-red-500 text-white py-3 rounded-xl font-bold shadow">আজকের PDF</button>
+                <button onclick="downloadReport('month')" class="flex-1 bg-indigo-500 text-white py-3 rounded-xl font-bold shadow">মাসিক PDF</button>
+            </div>
+            
+            <div id="print-area" class="bg-white rounded-xl overflow-x-auto">
+                <div id="pdf-header" class="hidden text-center p-4">
+                    <h2 class="text-2xl font-black text-indigo-600" id="p_name"></h2>
+                    <p id="p_title" class="font-bold text-pink-600 border-b-2 border-pink-100 pb-2 mb-2"></p>
+                </div>
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>তারিখ</th><th>ছোট</th><th>বড়</th><th>লাইট</th><th>নগদ</th><th>কার্ড</th><th>মোট</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logTableBody"></tbody>
+                    <tfoot class="bg-indigo-700 text-white">
+                        <tr id="logTableFoot"></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <section id="sec-stock" class="color-card p-6 hidden">
+            <h2 class="font-black mb-4 text-amber-600 italic">📦 ইনভেন্টরি আপডেট</h2>
+            <div class="space-y-4">
+                <input type="number" id="inS" class="w-full" placeholder="নতুন ছোট বেলুন">
+                <input type="number" id="inB" class="w-full" placeholder="নতুন বড় বেলুন">
+                <input type="number" id="inL" class="w-full" placeholder="নতুন লাইট">
+                <button onclick="saveStock()" class="w-full bg-amber-500 text-white py-4 rounded-2xl font-black shadow">💾 স্টক সেভ করুন</button>
+            </div>
+        </section>
+
+        <section id="sec-settings" class="color-card p-6 hidden">
+            <h2 class="font-black mb-4 text-gray-800 uppercase">⚙️ সেটিংস (আগে এখানে দাম সেট করুন)</h2>
+            <div class="space-y-4">
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="text-[10px] font-bold">S দাম</label>
+                        <input type="number" id="prS" class="w-full" placeholder="0">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold">B দাম</label>
+                        <input type="number" id="prB" class="w-full" placeholder="0">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold">L দাম</label>
+                        <input type="number" id="prL" class="w-full" placeholder="0">
+                    </div>
+                </div>
+                <input type="text" id="cfgN" class="w-full" placeholder="দোকানের নাম">
+                <input type="text" id="cfgA" class="w-full" placeholder="ঠিকানা">
+                <button onclick="saveSettings()" class="w-full bg-gray-800 text-white py-4 rounded-2xl font-black shadow">💾 সবকিছু সেভ করুন</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('nana_v25')) || {
+            shop: { name: 'NANA SWEET BALLOON', addr: 'ঢাকা' },
+            prices: { s: 0, b: 0, l: 0 },
+            stock: { s: 0, b: 0, l: 0 },
+            logs: []
+        };
+
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('nav-active'));
+            document.getElementById('sec-' + id).classList.remove('hidden');
+            document.getElementById('btn-' + id).classList.add('nav-active');
+            if(id === 'reports') renderReports('month');
+        }
+
+        // অটো ক্যালকুলেশন ফাংশন
+        function calcTotal() {
+            let sCount = parseInt(document.getElementById('qS').value) || 0;
+            let bCount = parseInt(document.getElementById('qB').value) || 0;
+            let lCount = parseInt(document.getElementById('qL').value) || 0;
+
+            let sPrice = parseFloat(db.prices.s) || 0;
+            let bPrice = parseFloat(db.prices.b) || 0;
+            let lPrice = parseFloat(db.prices.l) || 0;
+
+            let total = (sCount * sPrice) + (bCount * bPrice) + (lCount * lPrice);
+            document.getElementById('totalLabel').innerText = total;
+            
+            // যদি দাম সেট করা না থাকে তবে সেটিংস-এ যাওয়ার মনে করিয়ে দিবে
+            if((sCount > 0 && sPrice === 0) || (bCount > 0 && bPrice === 0) || (lCount > 0 && lPrice === 0)) {
+                console.warn("দয়া করে সেটিংস থেকে দাম সেট করুন।");
+            }
+        }
+
+        function saveSale() {
+            const qs = parseInt(document.getElementById('qS').value || 0);
+            const qb = parseInt(document.getElementById('qB').value || 0);
+            const ql = parseInt(document.getElementById('qL').value || 0);
+            const cash = parseFloat(document.getElementById('cashIn').value || 0);
+            const card = parseFloat(document.getElementById('cardIn').value || 0);
+            const calcT = parseInt(document.getElementById('totalLabel').innerText);
+
+            if(qs+qb+ql <= 0 && cash+card <= 0) return alert("ডাটা দিন!");
+            
+            db.stock.s -= qs; db.stock.b -= qb; db.stock.l -= ql;
+            db.logs.push({ 
+                date: new Date().toISOString(), 
+                s: qs, b: qb, l: ql, 
+                cash: cash, card: card, 
+                total: (cash + card) > 0 ? (cash + card) : calcT 
+            });
+            
+            save(); location.reload();
+        }
+
+        function renderReports(type) {
+            const tbody = document.getElementById('logTableBody'), tfoot = document.getElementById('logTableFoot');
+            tbody.innerHTML = '';
+            let sS=0, sB=0, sL=0, sCash=0, sCard=0, sT=0, now = new Date();
+            db.logs.slice().reverse().forEach(log => {
+                const lD = new Date(log.date);
+                let match = (type==='day' && lD.toDateString()===now.toDateString()) || (type==='month' && lD.getMonth()===now.getMonth());
+                if(match) {
+                    sS+=log.s; sB+=log.b; sL+=log.l; sCash+=log.cash; sCard+=log.card; sT+=log.total;
+                    tbody.innerHTML += `<tr><td>${lD.getDate()}/${lD.getMonth()+1}</td><td>${log.s}</td><td>${log.b}</td><td>${log.l}</td><td>${log.cash}</td><td>${log.card}</td><td class="text-pink-600">${log.total}</td></tr>`;
+                }
+            });
+            tfoot.innerHTML = `<td>মোট</td><td>${sS}</td><td>${sB}</td><td>${sL}</td><td>${sCash}</td><td>${sCard}</td><td>${sT}৳</td>`;
+        }
+
+        async function downloadReport(type) {
+            renderReports(type);
+            document.getElementById('p_name').innerText = db.shop.name;
+            document.getElementById('p_title').innerText = type.toUpperCase() + " REPORT";
+            const element = document.getElementById('print-area');
+            const header = document.getElementById('pdf-header');
+            header.classList.remove('hidden');
+            const opt = { margin: 5, filename: `Nana_${type}.pdf`, html2canvas: { scale: 3 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
+            await html2pdf().set(opt).from(element).save();
+            header.classList.add('hidden');
+        }
+
+        function saveStock() {
+            db.stock.s += parseInt(document.getElementById('inS').value || 0);
+            db.stock.b += parseInt(document.getElementById('inB').value || 0);
+            db.stock.l += parseInt(document.getElementById('inL').value || 0);
+            save(); alert("স্টক সেভ হয়েছে!"); location.reload();
+        }
+
+        function saveSettings() {
+            db.shop.name = document.getElementById('cfgN').value;
+            db.shop.addr = document.getElementById('cfgA').value;
+            db.prices.s = parseFloat(document.getElementById('prS').value || 0);
+            db.prices.b = parseFloat(document.getElementById('prB').value || 0);
+            db.prices.l = parseFloat(document.getElementById('prL').value || 0);
+            save(); alert("সেটিংস আপডেট হয়েছে!"); location.reload();
+        }
+
+        function save() { localStorage.setItem('nana_v25', JSON.stringify(db)); }
+
+        window.onload = () => {
+            document.getElementById('shopNameDisp').innerText = db.shop.name;
+            document.getElementById('shopAddrDisp').innerText = "📍 " + db.shop.addr;
+            document.getElementById('invS').innerText = db.stock.s;
+            document.getElementById('invB').innerText = db.stock.b;
+            document.getElementById('invL').innerText = db.stock.l;
+            document.getElementById('cfgN').value = db.shop.name;
+            document.getElementById('cfgA').value = db.shop.addr;
+            document.getElementById('prS').value = db.prices.s;
+            document.getElementById('prB').value = db.prices.b;
+            document.getElementById('prL').value = db.prices.l;
+        };
+    </script>
+</body>
+</html>
